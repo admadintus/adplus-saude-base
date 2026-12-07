@@ -130,3 +130,15 @@ Descrição de tudo o que o sistema faz. Alguns exemplos citam a clínica de ori
 - Funções-chave do link: `lkItems`, `lkDocsFor`, `lkDocNotes`, `lkBuild`, `lkLabel/lkWhat`, `lkOpen`, `lkSend`, `lkGate`, `lkSnapNote`, `lkSnapEvo`, `lkSnapCurva`, `LK_DOCT`, `LK_NDOC`; pacotes: `pkSessions`, `pkState`, `pkPrior`, `pkSave`, `pkMarcar`; caixa: `payParts`, `cxKind`, `pkEntries`; nutrição: `nuEvoRecs`, `nuEvoPrint`, `nuSaveTab`; pediatria: `pedPrint`, `lkCanCurvas`.
 - `emitidos` guarda cópias; `data/users/<UID>` guarda notas privadas do prontuário (só o próprio profissional lê).
 - Testes: Supabase simulado + Playwright; fechar diálogos abertos nos testes; `APP_VER` e `versao.json` sempre juntos.
+
+## 16. Prontuários de especialidades (opcionais, por nome da especialidade)
+
+Ligam sozinhos quando o nome da especialidade cadastrada casa com a lista; medicina e nutrição têm prontuário próprio no app e as demais seguem com o prontuário padrão.
+
+- **Fonoaudiologia, terapia ocupacional, psicopedagogia, neuropsicologia, neuropsicopedagogia**: abas Dados, Anamnese, Avaliação por áreas, Plano e metas (linha de base, alvo, prazo), Sessão (desempenho por meta, nível de apoio, engajamento), Instrumentos (registro da aplicação e do resultado), Comunicação e vocabulário (fono), Evolução (gráficos) e Relatório (monta o resumo com os dados do prontuário; você revisa).
+- **Psicologia infantil**: anamnese com família, escola, brincar, sono e medos; sessão com tema, como brincou, vínculo, orientação aos responsáveis e sinais de risco; instrumentos SDQ, CBCL, SNAP-IV, SCARED, CDI, M-CHAT-R/F, CARS-2, WISC-V, Desenho da Família, HTP, Teste das Fábulas, CAT.
+- **Psicologia de adulto**: anamnese com história da queixa, relacionamentos, trabalho, substâncias, risco e objetivos; sessão com tema, intervenções, humor de 0 a 10 (gráfico de evolução), tarefa e risco; instrumentos PHQ-9, GAD-7, BDI-II, BAI, DASS-21, EBADEP-A, AUDIT, PCL-5, Hamilton.
+- "Psicologia" (sem infantil) usa o perfil infantil se o paciente tem menos de 18 anos.
+- Mesmas regras dos demais registros: versões guardadas, anamnese pode ser concluída (depois só retificação), rascunho protegido ao sair, só o profissional vê.
+- Código em `site-src/`; aplicar com `python3 scripts/aplicar-especialidades.py` depois de cada cópia nova do `index.html` do Adintus. Para limitar a certas especialidades, defina `window.ADPLUS.profissoes` (lista de `{id,match}`).
+- Para criar uma especialidade nova (ex.: psiquiatria, fisioterapia), acrescente em `PROF_DEFAULT`, `FN_AREAS` e `FN_PROF` no módulo, rode o script e o teste.

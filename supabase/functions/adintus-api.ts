@@ -115,8 +115,11 @@ const schedOf = (p: any) => {
   if (p.sched) return p.sched;
   const s: any = {}; (p.days || []).forEach((d: number) => { s[d] = p.lunch && p.lunch.length === 2 ? [[p.from, p.lunch[0]], [p.lunch[1], p.to]] : [[p.from, p.to]]; }); return s;
 };
+// agenda quinzenal: o 5º item do trecho é o primeiro dia; atende de 14 em 14 dias (semanas seg-dom com a mesma paridade), como no aplicativo
+const wkNo = (ds: string) => { const u = Date.parse(ds + "T00:00:00Z") / 864e5, w = (new Date(u * 864e5).getUTCDay() + 6) % 7; return (u - w) / 7; };
+const qzOk = (x: any[], date: string) => !x[4] || ((((wkNo(date) - wkNo(String(x[4]))) % 2) + 2) % 2) === 0;
 const segsOf = (p: any, date: string, c?: { blocks: Row[] }, pid?: string): number[][] => {
-  let s = ((schedOf(p)[dow(date)] || []) as number[][]).slice();
+  let s = ((schedOf(p)[dow(date)] || []) as number[][]).filter((q) => qzOk(q, date));
   if (c && pid) for (const b of c.blocks) {
     if (!b.data.open || b.data.prof !== pid || b.data.date > date || (b.data.dateEnd || b.data.date) < date) continue;
     let parts: number[][] = [[b.data.start, b.data.end]];
@@ -525,7 +528,7 @@ export async function handle(req: Request, store: Store, clock: () => Date = () 
         roomId: chk.roomId, local: chk.room, prof: p.id, date: body.data, start, dur, proc: px.n, val,
         conv: conv === "interlife" ? (ilP?.name || "Interlife") : "Particular", status: 1, obs: String(body.observacao || "").slice(0, 500),
         encaixe: false, retorno: tipo === "retorno", retOf: "", tipo, pid: pt.id, pac: pt.data.name, paid: !!pk, forma: pk ? "Pacote" : "",
-        log: [{ s: 1, t: stamp }], by, ...(cartN ? { cart: cartN } : {}), at: clock().getTime(), origem: String(body.origem || ORIGEM).slice(0, 60),
+        log: [{ s: 1, t: stamp, by: "lia" }], by, ...(cartN ? { cart: cartN } : {}), at: clock().getTime(), origem: String(body.origem || ORIGEM).slice(0, 60),
         ...(pk ? { pkg: pk.id, pkgN: pkN, pkgT: pk.data.n } : {}),
       };
       const id = rid();
@@ -580,7 +583,7 @@ export async function handle(req: Request, store: Store, clock: () => Date = () 
         if (CANC(st0)) return json({ ...apptOut(a, null), id: a.id }, 200);
         if (st0 === 3 || st0 === 2 || st0 === 6) return err(409, "status_nao_permite", "Esta consulta já foi atendida ou iniciada e não pode ser cancelada por aqui.");
         patch.status = 22; patch.cancelReason = String(body.motivo || "").slice(0, 300); patch.canceledAt = clock().getTime(); patch.canceledBy = by;
-        log.push({ s: 22, t: stamp });
+        log.push({ s: 22, t: stamp, by: "lia" });
       } else {
         if (st0 === 3 || st0 === 2 || st0 === 6 || FREE[st0]) return err(409, "status_nao_permite", "Esta consulta não pode ser alterada no estado atual (" + (ST_NEW[st0] || ST[st0] || st0) + ").");
         if (wantsMove) {
@@ -593,12 +596,12 @@ export async function handle(req: Request, store: Store, clock: () => Date = () 
           if (!chk.ok) { const c = chk as { codigo: string; msg: string }; return err(409, c.codigo, c.msg); }
           patch.date = nd; patch.start = ns; patch.roomId = chk.roomId; patch.local = chk.room;
           patch.hist = (a.data.hist || []).concat([{ date: a.data.date, start: a.data.start, local: a.data.local || "", at: clock().getTime(), by }]);
-          patch.status = 1; patch.waAt = null; patch.movedAt = clock().getTime();
-          log.push({ s: 15, t: stamp }); log.push({ s: 1, t: stamp });
+          patch.status = 1; patch.waAt = null; patch.waBy = null; patch.confBy = null; patch.confAt = null; patch.confMailAt = null; patch.confMailTok = null; patch.remarcado = true; patch.movedAt = clock().getTime();
+          log.push({ s: 15, t: stamp, by: "lia" }); log.push({ s: 1, t: stamp, by: "lia" });
         }
         if (wantsStatus) {
           const ns = body.status === "confirmado" ? 7 : 1;
-          if (!(wantsMove && ns === 1)) { patch.status = ns; log.push({ s: ns, t: stamp }); }
+          if (!(wantsMove && ns === 1)) { patch.status = ns; log.push({ s: ns, t: stamp, by: "lia" }); if (ns === 7) { patch.confBy = "Lia"; patch.confAt = clock().getTime(); } }
         }
       }
       patch.log = log;

@@ -12,6 +12,7 @@ export type Row = Record<string, any>;
 export interface Db {
   insert(r: Row): Promise<Row>;
   byId(id: string): Promise<Row | null>;
+  logOpen?(r: Row, agora: number): Promise<void>;
   byToken(t: string): Promise<Row | null>;
   list(pid: string): Promise<Row[]>;
   update(id: string, patch: Row): Promise<void>;
@@ -42,13 +43,18 @@ export function statusDe(r: Row, agora = Date.now()): string {
   return "ativo";
 }
 export function mailLink(clinic: string, pname: string, prof: string, url: string, ate: string, itens: string) {
-  const subject = "Seus documentos da consulta";
-  const text = `Olá! Os documentos de ${pname}${prof ? " (" + prof + ")" : ""} já estão disponíveis (${itens}).\n\nAbrir: ${url}\n\nPara sua segurança, você vai confirmar a data de nascimento e os 4 primeiros dígitos do CPF. O link vale até ${ate}.\n\n${clinic}`;
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1b2b2d"><div style="font-size:18px;font-weight:700;color:#004346;margin-bottom:14px">${esc(clinic)}</div>
-<p style="margin:0 0 10px">Olá! Os documentos de <b>${esc(pname)}</b>${prof ? " com " + esc(prof) : ""} já estão disponíveis.</p><p style="margin:0 0 16px;color:#4b6468">${esc(itens)}</p>
+  const subject = `Documentos da sua consulta · ${clinic}`;
+  const text = `Olá! Os documentos da consulta de ${pname}${prof ? " com " + prof : ""} já estão disponíveis.\n\nO que foi enviado: ${itens}\n\nComo abrir:\n1. Acesse: ${url}\n2. Informe a data de nascimento do paciente (dia, mês e ano).\n3. Informe os 4 primeiros dígitos do CPF do paciente (se o paciente for menor de idade, use os do responsável cadastrado na clínica).\n4. Toque no documento para ler. Você pode baixar em PDF, salvar como foto ou imprimir.\n\nO link vale até ${ate}. Depois dessa data, peça um novo à clínica. Por segurança, não encaminhe este e-mail: o link dá acesso aos documentos.\n\n${clinic}`;
+  const li = (n: string, t: string) => `<tr><td style="vertical-align:top;padding:0 10px 10px 0"><div style="width:24px;height:24px;border-radius:12px;background:#004346;color:#fff;font-weight:700;font-size:13px;line-height:24px;text-align:center">${n}</div></td><td style="padding:2px 0 10px;color:#1b2b2d;font-size:14px">${t}</td></tr>`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:540px;margin:0 auto;padding:20px;color:#1b2b2d"><div style="font-size:18px;font-weight:700;color:#004346;margin-bottom:14px">${esc(clinic)}</div>
+<p style="margin:0 0 10px">Olá! Os documentos da consulta de <b>${esc(pname)}</b>${prof ? " com " + esc(prof) : ""} já estão disponíveis.</p><p style="margin:0 0 16px;color:#4b6468"><b>O que foi enviado:</b> ${esc(itens)}</p>
 <p style="margin:0 0 18px"><a href="${esc(url)}" style="background:#2f7f8f;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700;display:inline-block">Abrir meus documentos</a></p>
-<p style="margin:0;color:#5b7377;font-size:13px">Para sua segurança, você vai confirmar a data de nascimento e os 4 primeiros dígitos do CPF. O link vale até ${esc(ate)}.</p>
-<p style="margin:18px 0 0;color:#8aa0a4;font-size:12px">Se você não esperava este e-mail, ignore-o.</p></div>`;
+<div style="font-weight:700;margin:0 0 8px;color:#004346">Como entrar</div>
+<table role="presentation" style="border-collapse:collapse;margin:0 0 6px">${li("1", "Toque no botão acima (ou no endereço que aparece no fim deste e-mail).")}${li("2", "Informe a <b>data de nascimento do paciente</b> (dia, mês e ano).")}${li("3", "Informe os <b>4 primeiros dígitos do CPF</b> do paciente. Se o paciente for menor de idade, use os do responsável cadastrado na clínica.")}${li("4", "Toque no documento para ler. Dá para <b>baixar em PDF</b>, <b>salvar como foto</b> ou <b>imprimir</b>.")}</table>
+<p style="margin:8px 0 0;color:#5b7377;font-size:13px">O link vale até <b>${esc(ate)}</b>. Depois dessa data, peça um novo à clínica. Se errar os dados várias vezes, o acesso é bloqueado por alguns minutos.</p>
+<p style="margin:12px 0 0;color:#5b7377;font-size:13px">Por segurança, <b>não encaminhe este e-mail</b>: o link dá acesso aos documentos.</p>
+<p style="margin:10px 0 0;color:#8aa0a4;font-size:12px;word-break:break-all">Endereço: ${esc(url)}</p>
+<p style="margin:14px 0 0;color:#8aa0a4;font-size:12px">Se você não esperava este e-mail, ignore-o.</p></div>`;
   return { subject, html, text };
 }
 
@@ -70,6 +76,7 @@ export async function handle(body: any, db: Db, mailer: Mailer, staff: Staff | n
       return { st: 401, j: { erro: "dados", restam: MAX_TENT - t } };
     }
     await db.update(r.id, { tries: 0, ...(r.opened_at ? {} : { opened_at: new Date(agora).toISOString() }) });
+    try { await db.logOpen?.(r, agora); } catch (_) { /* o registro de acesso nunca impede o paciente de ver */ }
     return { st: 200, j: { pname: r.pname, clinic: r.clinic, ate: r.expires_at, docs: r.docs || [], exigeCpf: !!r.v_cpf4 } };
   }
   // ---------- equipe (com login) ----------
@@ -174,6 +181,7 @@ if (typeof Deno !== "undefined" && Deno.serve) {
     async recent(pid, hash, desde) { const { data } = await sb.from(T).select("id,expires_at").eq("pid", pid).eq("dedupe", hash).gte("created_at", desde).is("revoked_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle(); return data; },
     async ativo(pid, agoraIso) { const { data } = await sb.from(T).select("id,token,docs,clinic,pname,expires_at").eq("pid", pid).is("revoked_at", null).gt("expires_at", agoraIso).order("created_at", { ascending: false }).limit(1).maybeSingle(); return data; },
     async contar(staffId, desde) { const { count } = await sb.from(T).select("id", { count: "exact", head: true }).eq("created_by", staffId).gte("created_at", desde); return count || 0; },
+    async logOpen(r, agora) { await sb.from("docs").insert({ coll: "accesslog", id: crypto.randomUUID(), data: { at: agora, uid: "", name: "Paciente (link)", role: "paciente", act: "plink", pid: r.pid || "", pac: r.pname || "", extra: "" } }); },
     async update(id, patch) { const { error } = await sb.from(T).update(patch).eq("id", id); if (error) throw error; },
   };
   const mailer: Mailer = {

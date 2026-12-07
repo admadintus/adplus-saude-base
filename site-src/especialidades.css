@@ -1,0 +1,8 @@
+.fn-areas{display:grid;gap:8px}
+.fn-area{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(130px,.9fr) minmax(160px,2fr);gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fn-goal{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:var(--surface);display:grid;gap:8px}
+.fn-goal textarea{width:100%}
+.fn-gh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fn-gn{display:flex;gap:12px;flex-wrap:wrap}.fn-gn label{display:grid;gap:3px;font-size:12.5px;color:var(--fg-muted)}.fn-gn input[type=number]{width:96px}
+.fn-leg{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:3px;font-size:13px}.fn-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+@media(max-width:700px){.fn-area{grid-template-columns:1fr}}

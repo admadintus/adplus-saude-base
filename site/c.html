@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#004346">
+<title>Confirmar consulta</title>
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--fg:#194246;--mut:#5d7d82;--line:#dbe5e6;--acc:#2f7f8f;--bad:#b3261e;--ok:#1f7a4d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1b1d;--card:#16282b;--fg:#e4eff0;--mut:#8fb0b5;--line:#2a4448;--acc:#59b3c4;--bad:#ff8a80;--ok:#6fd3a0;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px max(16px,env(safe-area-inset-left))}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:0}.sub{color:var(--mut);margin:0;font-size:14px}.clin{font-weight:700;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.when{font-weight:700;padding:12px;border:1px solid var(--line);border-radius:10px}
+.btn{font:inherit;font-weight:700;border:0;background:var(--acc);color:#fff;padding:13px 16px;border-radius:10px;cursor:pointer;width:100%}.btn[disabled]{opacity:.6}
+.ok{color:var(--ok);font-weight:700}.err{color:var(--bad)}footer{text-align:center}footer a{color:var(--acc)}
+</style></head><body><main>
+<div class="clin">Adintus Saúde</div>
+<div class="card" id="box"><p class="sub">Carregando…</p></div>
+<footer class="sub">Adintus Saúde · <a href="https://adintus.com.br" target="_blank" rel="noopener">adintus.com.br</a></footer>
+</main>
+<script>
+var FN='https://umkrepbjtnjwzgpujgxi.supabase.co/functions/v1/adintus-confirma',KEY='',tok=(location.hash||'').replace(/^#/,''),box=document.getElementById('box');
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function call(a){return fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({acao:a,token:tok})}).then(function(r){return r.json().then(function(j){j._st=r.status;return j})})}
+function when(j){return '<div class="when">'+e(j.dataLonga)+' às '+e(j.hora)+'<br><span style="font-weight:400">'+e(j.prof)+(j.local?' · '+e(j.local):'')+'</span></div>'}
+function done(j){box.innerHTML='<h1>Consulta confirmada ✓</h1><p class="ok">Obrigado, '+e(j.paciente)+'! Seu horário está garantido.</p>'+when(j)+'<p class="sub">Precisa remarcar ou cancelar? Fale com a recepção da clínica.</p>'}
+if(!tok){box.innerHTML='<h1>Link incompleto</h1><p class="sub">Abra o link do e-mail novamente.</p>'}
+else call('info').then(function(j){
+  if(j.erro&&!j.dataLonga){box.innerHTML='<h1>Link indisponível</h1><p class="err">'+e(j.erro)+'</p>';return}
+  if(j.erro){box.innerHTML='<h1>Não é possível confirmar</h1><p class="err">'+e(j.erro)+'</p>'+when(j);return}
+  if(j.confirmada){done(j);return}
+  box.innerHTML='<h1>Olá, '+e(j.paciente)+'!</h1><p class="sub">Confirme sua consulta:</p>'+when(j)+'<button class="btn" id="go" type="button">Confirmar minha consulta</button><p class="sub">Se não puder comparecer, fale com a recepção da clínica.</p><p class="err" id="er" role="alert"></p>';
+  document.getElementById('go').onclick=function(){var b=this;b.disabled=true;call('confirmar').then(function(r){if(r.ok)done(r);else{b.disabled=false;document.getElementById('er').textContent=r.erro||'Não foi possível confirmar.'}}).catch(function(){b.disabled=false;document.getElementById('er').textContent='Sem conexão. Tente novamente.'})}
+}).catch(function(){box.innerHTML='<h1>Sem conexão</h1><p class="sub">Tente novamente em instantes.</p>'});
+</script></body></html>
