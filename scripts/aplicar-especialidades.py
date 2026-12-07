@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Liga (ou religa) os prontuários de especialidades no site/index.html do modelo base.
 Idempotente: pode rodar de novo depois de cada atualização copiada do Adintus Saúde.
-Uso: python3 scripts/aplicar-especialidades.py"""
+Uso: python3 scripts/aplicar-especialidades.py [caminho/do/index.html]"""
 import re,sys,os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-P=os.path.join(R,'site','index.html')
+P=sys.argv[1] if len(sys.argv)>1 else os.path.join(R,'site','index.html')
 s=open(P,encoding='utf8').read()
 js=open(os.path.join(R,'site-src','neurodesenvolvimento.js'),encoding='utf8').read()
 css=open(os.path.join(R,'site-src','especialidades.css'),encoding='utf8').read()

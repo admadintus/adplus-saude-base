@@ -2,7 +2,7 @@
 import sys, json, threading, http.server, socketserver, os, functools, time
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIST=os.path.join(ROOT,'site')
+DIST=os.environ.get('SITE_DIR') or os.path.join(ROOT,'site')
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 srv=socketserver.TCPServer(('127.0.0.1',0),functools.partial(Q,directory=DIST)); port=srv.server_address[1]
