@@ -33,6 +33,7 @@ Depois de trocar, rodar o script de novo: o resultado deve ficar vazio.
 4. `adintus-eventos-supabase.sql`, `adintus-eventos-regras-supabase.sql`, `adintus-eventos-caixa-supabase.sql`
 5. `adintus-trava-registro-concluido-supabase.sql`
 6. `adintus-agenda-email-supabase.sql` e `adintus-suporte-supabase.sql`: trocar `COLE_AQUI_O_SEGREDO` **somente no editor do Supabase** (o mesmo texto do segredo da função).
+7. `adintus-espera-metas-supabase.sql`: regras da lista de espera e do plano de metas da equipe (sem ele, essas duas telas não salvam).
 
 ## 4. Funções (Supabase › Edge Functions)
 Para cada arquivo de `supabase/functions/`: criar a função com o mesmo nome, colar o código, **desligar "Verify JWT"** nas funções públicas (`adintus-link`, `adintus-agenda-email`, `adintus-inscricao`, `adintus-suporte`) e publicar.

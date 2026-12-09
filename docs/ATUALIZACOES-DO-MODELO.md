@@ -19,3 +19,13 @@ Em relação ao modelo de 15/11 (app 14/11 19:30), o `site/index.html` agora tra
 - Transcrição com diagnóstico, Abrir agenda com sala e motivo, e demais ajustes de 11 a 15/11.
 Itens opcionais que a clínica nova pode desligar ou não ativar: Eventos (`site-eventos/` e funções de inscrição), API para assistente de WhatsApp (`adintus-api`), Suporte (`adintus-suporte`).
 Continua pendente: SQL das tabelas e regras base (ver CONFIGURAR-NOVA-CLINICA.md, seção 3, passo 1).
+
+## 09/12/2026 (versão do app 09/12 22:00)
+- `site/index.html` reflete o Adintus Saúde até 09/12 (sem o Workspace). Depois de copiar, rodou-se `python3 scripts/aplicar-especialidades.py` e `python3 test/run_test.py` (tudo certo).
+- **Financeiro:** abas **Contas** (fixas, só neste mês e parceladas; dia útil do mês; valor que muda todo mês; forma e dia do pagamento; parcelamentos antigos; categorias que abrem), **Cartão** (importação da fatura em PDF, compras por categoria, fatura vira uma conta), **Resultado** (receita menos taxas, repasses e contas = lucro) e **Metas** (zero a zero, lucro desejado, sugestão do sistema, plano da equipe).
+- **Pacotes e acompanhamentos:** repasse por sessão feita (pacote fica com a clínica), regras (parcelas sem juros, máximo, validade, bloqueios), pedido de liberação ao administrador e cartões menores, 2 por linha.
+- **Pagamento por link da maquininha:** entra no Financeiro conforme as parcelas caem (prazo e taxas configuráveis em Cadastros › Pagamentos e taxas).
+- **Agenda:** lista de espera por especialidade ao lado dos aniversariantes; dia com paciente em horário bloqueado pulsa no calendário; limite de retornos por dia por profissional; botão **Cartilhas** (mesversário de 1 a 12 meses e cuidados gerais todo dia 15, para o acompanhamento pediátrico).
+- **Check-in** exige endereço; nomes de pacientes aparecem com iniciais maiúsculas; aba **Metas** para administrador e recepção; **Suporte** no lugar de Ajuda; **Guia interativo** por perfil.
+- **SQL novo:** `supabase/sql/adintus-espera-metas-supabase.sql` (lista de espera e plano de metas). Em clínica que já tem o SQL do Workspace do Adintus não precisa.
+- Contas, Cartão, Metas e pagamentos guardam dados dentro das coleções existentes (`repasses`, `config`, `packages`): não há outra mudança de banco.

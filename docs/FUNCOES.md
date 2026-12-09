@@ -142,3 +142,8 @@ Ligam sozinhos quando o nome da especialidade cadastrada casa com a lista; medic
 - Mesmas regras dos demais registros: versões guardadas, anamnese pode ser concluída (depois só retificação), rascunho protegido ao sair, só o profissional vê.
 - Código em `site-src/`; aplicar com `python3 scripts/aplicar-especialidades.py` depois de cada cópia nova do `index.html` do Adintus. Para limitar a certas especialidades, defina `window.ADPLUS.profissoes` (lista de `{id,match}`).
 - Para criar uma especialidade nova (ex.: psiquiatria, fisioterapia), acrescente em `PROF_DEFAULT`, `FN_AREAS` e `FN_PROF` no módulo, rode o script e o teste.
+
+## Atualização 09/12/2026
+- **Financeiro:** Contas, Cartão (fatura em PDF), Resultado (lucro) e Metas (zero a zero, lucro desejado, plano da equipe).
+- **Agenda:** lista de espera por especialidade, alerta de dia com horário bloqueado, limite de retornos por dia, botão Cartilhas (mesversário e cuidados gerais).
+- **Pacotes:** regras e pedido de liberação; repasse por sessão; pagamento por link da maquininha.
