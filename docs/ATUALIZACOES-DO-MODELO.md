@@ -29,3 +29,6 @@ Continua pendente: SQL das tabelas e regras base (ver CONFIGURAR-NOVA-CLINICA.md
 - **Check-in** exige endereço; nomes de pacientes aparecem com iniciais maiúsculas; aba **Metas** para administrador e recepção; **Suporte** no lugar de Ajuda; **Guia interativo** por perfil.
 - **SQL novo:** `supabase/sql/adintus-espera-metas-supabase.sql` (lista de espera e plano de metas). Em clínica que já tem o SQL do Workspace do Adintus não precisa.
 - Contas, Cartão, Metas e pagamentos guardam dados dentro das coleções existentes (`repasses`, `config`, `packages`): não há outra mudança de banco.
+
+## 10/12/2026 (versão do app 10/12 09:30)
+- Metas: a recepção não vê mais a meta da clínica nem o zero a zero; vê só as metas dela. O administrador continua vendo tudo.
