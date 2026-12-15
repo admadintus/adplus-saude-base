@@ -32,3 +32,7 @@ Continua pendente: SQL das tabelas e regras base (ver CONFIGURAR-NOVA-CLINICA.md
 
 ## 10/12/2026 (versão do app 10/12 09:30)
 - Metas: a recepção não vê mais a meta da clínica nem o zero a zero; vê só as metas dela. O administrador continua vendo tudo.
+
+## 15/12/2026 · Sincronizado com o Adintus Saúde (versão 15/12 14:00)
+- Remarcar pelo menu da agenda, salas emprestadas, modo celular (barra inferior), login com poeira em círculo, cartilhas, repasse por sessão de pacote (a partir de 01/01/2027), contas a pagar e cartão no Financeiro, e-mails de preparação e confirmação com um clique (função adintus-confirma + página c.html).
+- A aba WhatsApp (fase 1) e as funções adintus-wa-* não foram copiadas: são de outro chat e ficam fora do modelo por enquanto.

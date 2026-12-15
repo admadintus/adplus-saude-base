@@ -1,6 +1,6 @@
 // Adintus Saúde · função "adintus-link" (Supabase Edge Function)
 // Link do paciente: o profissional libera documentos/curvas/evolução, o paciente abre por um link
-// protegido (data de nascimento + 4 primeiros dígitos do CPF). Validade 30 dias, revogável.
+// protegido (data de nascimento + 5 primeiros dígitos do CPF do paciente ou do responsável). Validade 30 dias, revogável.
 // Ações: criar, listar, revogar, reenviar, url (equipe, com login) e abrir (paciente, sem login).
 // Secrets: RESEND_API_KEY (já existe). Opcionais: LINK_FROM, LINK_BASE, AGENDA_ADMIN_EMAILS.
 // "Verify JWT with legacy secret" precisa ficar DESLIGADO: o paciente abre sem login; a equipe é conferida aqui.
@@ -24,6 +24,8 @@ export interface Mailer { send(to: string, subject: string, html: string, text: 
 export interface Staff { id: string; nome: string; role: string; }
 
 const onlyDigits = (s: any) => String(s || "").replace(/\D/g, "");
+export const cpfPrefixos = (...cpfs: any[]) => Array.from(new Set(cpfs.map((c) => onlyDigits(c)).filter((c) => c.length >= 4).map((c) => c.slice(0, 5)))).join("|");
+export const cpfConfere = (guardado: string, digitado: string) => digitado.length >= 4 && guardado.split("|").some((v) => v && digitado.length >= v.length && digitado.slice(0, v.length) === v);
 const esc = (s: any) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 export const emailOk = (v: any) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(String(v || "").trim());
 const brDate = (iso: string) => { const d = new Date(iso); return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }); };
@@ -44,13 +46,13 @@ export function statusDe(r: Row, agora = Date.now()): string {
 }
 export function mailLink(clinic: string, pname: string, prof: string, url: string, ate: string, itens: string) {
   const subject = `Documentos da sua consulta · ${clinic}`;
-  const text = `Olá! Os documentos da consulta de ${pname}${prof ? " com " + prof : ""} já estão disponíveis.\n\nO que foi enviado: ${itens}\n\nComo abrir:\n1. Acesse: ${url}\n2. Informe a data de nascimento do paciente (dia, mês e ano).\n3. Informe os 4 primeiros dígitos do CPF do paciente (se o paciente for menor de idade, use os do responsável cadastrado na clínica).\n4. Toque no documento para ler. Você pode baixar em PDF, salvar como foto ou imprimir.\n\nO link vale até ${ate}. Depois dessa data, peça um novo à clínica. Por segurança, não encaminhe este e-mail: o link dá acesso aos documentos.\n\n${clinic}`;
+  const text = `Olá! Os documentos da consulta de ${pname}${prof ? " com " + prof : ""} já estão disponíveis.\n\nO que foi enviado: ${itens}\n\nComo abrir:\n1. Acesse: ${url}\n2. Informe a data de nascimento do paciente (dia, mês e ano).\n3. Informe os 5 primeiros dígitos do CPF do paciente ou do responsável (para menor de idade, serve qualquer um dos dois).\n4. Toque no documento para ler. Você pode baixar em PDF, salvar como foto ou imprimir.\n\nO link vale até ${ate}. Depois dessa data, peça um novo à clínica. Por segurança, não encaminhe este e-mail: o link dá acesso aos documentos.\n\n${clinic}`;
   const li = (n: string, t: string) => `<tr><td style="vertical-align:top;padding:0 10px 10px 0"><div style="width:24px;height:24px;border-radius:12px;background:#004346;color:#fff;font-weight:700;font-size:13px;line-height:24px;text-align:center">${n}</div></td><td style="padding:2px 0 10px;color:#1b2b2d;font-size:14px">${t}</td></tr>`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:540px;margin:0 auto;padding:20px;color:#1b2b2d"><div style="font-size:18px;font-weight:700;color:#004346;margin-bottom:14px">${esc(clinic)}</div>
 <p style="margin:0 0 10px">Olá! Os documentos da consulta de <b>${esc(pname)}</b>${prof ? " com " + esc(prof) : ""} já estão disponíveis.</p><p style="margin:0 0 16px;color:#4b6468"><b>O que foi enviado:</b> ${esc(itens)}</p>
 <p style="margin:0 0 18px"><a href="${esc(url)}" style="background:#2f7f8f;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700;display:inline-block">Abrir meus documentos</a></p>
 <div style="font-weight:700;margin:0 0 8px;color:#004346">Como entrar</div>
-<table role="presentation" style="border-collapse:collapse;margin:0 0 6px">${li("1", "Toque no botão acima (ou no endereço que aparece no fim deste e-mail).")}${li("2", "Informe a <b>data de nascimento do paciente</b> (dia, mês e ano).")}${li("3", "Informe os <b>4 primeiros dígitos do CPF</b> do paciente. Se o paciente for menor de idade, use os do responsável cadastrado na clínica.")}${li("4", "Toque no documento para ler. Dá para <b>baixar em PDF</b>, <b>salvar como foto</b> ou <b>imprimir</b>.")}</table>
+<table role="presentation" style="border-collapse:collapse;margin:0 0 6px">${li("1", "Toque no botão acima (ou no endereço que aparece no fim deste e-mail).")}${li("2", "Informe a <b>data de nascimento do paciente</b> (dia, mês e ano).")}${li("3", "Informe os <b>5 primeiros dígitos do CPF</b> do paciente ou do responsável. Para menor de idade, serve qualquer um dos dois.")}${li("4", "Toque no documento para ler. Dá para <b>baixar em PDF</b>, <b>salvar como foto</b> ou <b>imprimir</b>.")}</table>
 <p style="margin:8px 0 0;color:#5b7377;font-size:13px">O link vale até <b>${esc(ate)}</b>. Depois dessa data, peça um novo à clínica. Se errar os dados várias vezes, o acesso é bloqueado por alguns minutos.</p>
 <p style="margin:12px 0 0;color:#5b7377;font-size:13px">Por segurança, <b>não encaminhe este e-mail</b>: o link dá acesso aos documentos.</p>
 <p style="margin:10px 0 0;color:#8aa0a4;font-size:12px;word-break:break-all">Endereço: ${esc(url)}</p>
@@ -67,8 +69,9 @@ export async function handle(body: any, db: Db, mailer: Mailer, staff: Staff | n
     if (r.revoked_at) return { st: 410, j: { erro: "revogado" } };
     if (new Date(r.expires_at).getTime() < agora) return { st: 410, j: { erro: "vencido" } };
     if (r.locked_until && new Date(r.locked_until).getTime() > agora) return { st: 429, j: { erro: "bloqueado", ate: r.locked_until } };
-    const nasc = String(body.nasc || ""), c4 = onlyDigits(body.cpf4).slice(0, 4);
-    const okN = !!r.v_nasc && nasc === r.v_nasc, okC = !r.v_cpf4 || c4 === r.v_cpf4;
+    const nasc = String(body.nasc || ""), c4 = onlyDigits(body.cpf4).slice(0, 5);
+    // v_cpf4 guarda os primeiros dígitos do CPF do paciente e/ou do responsável, separados por "|" (links antigos: só 4 dígitos)
+    const okN = !!r.v_nasc && nasc === r.v_nasc, okC = !r.v_cpf4 || cpfConfere(String(r.v_cpf4), c4);
     if (!(okN && okC)) {
       const t = (r.tries || 0) + 1;
       if (t >= MAX_TENT) { await db.update(r.id, { tries: 0, locked_until: new Date(agora + BLOQ_MIN * 60000).toISOString() }); return { st: 429, j: { erro: "bloqueado" } }; }
@@ -125,10 +128,10 @@ export async function handle(body: any, db: Db, mailer: Mailer, staff: Staff | n
       const antigos = (Array.isArray(ex.docs) ? ex.docs : []).filter((o: any) => !docs.some((d: any) => d.t === o.t && d.d === o.d) && !(unicos.has(o.t) && novosT.has(o.t)));
       const juntos = antigos.concat(docs).slice(-40);
       if (new TextEncoder().encode(JSON.stringify(juntos)).length > MAX_BYTES) return { st: 413, j: { erro: "Os documentos ficaram grandes demais para um link. Revogue o link atual e envie menos itens." } };
-      const cpfx = onlyDigits(body.cpf);
+      const cpfx = cpfPrefixos(body.cpf, body.cpf2);
       const itensx = juntos.map((d: any) => d.t).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i).join(", ").slice(0, 300);
       const expx = new Date(agora + DIAS * 86400000).toISOString();
-      await db.update(ex.id, { docs: juntos, itens: itensx, dedupe: hash, expires_at: expx, v_nasc: nasc, ...(cpfx.length >= 4 ? { v_cpf4: cpfx.slice(0, 4) } : {}) });
+      await db.update(ex.id, { docs: juntos, itens: itensx, dedupe: hash, expires_at: expx, v_nasc: nasc, ...(cpfx ? { v_cpf4: cpfx } : {}) });
       let enviadoX = false, erroX: string | undefined;
       if (body.enviar === true) {
         if (!emailOk(body.email)) erroX = "O paciente não tem e-mail válido na ficha.";
@@ -143,11 +146,11 @@ export async function handle(body: any, db: Db, mailer: Mailer, staff: Staff | n
       return { st: 200, j: { id: ex.id, enviado: enviadoX, erroEmail: erroX, expira: expx, mesmoLink: true } };
     }
     if ((await db.contar(staff.id, new Date(agora - 3600000).toISOString())) >= MAX_HORA) return { st: 429, j: { erro: "Muitos links gerados na última hora. Aguarde um pouco e tente de novo." } };
-    const cpf = onlyDigits(body.cpf);
+    const cpf = cpfPrefixos(body.cpf, body.cpf2);
     const token = novoToken(), exp = new Date(agora + DIAS * 86400000).toISOString();
     const clinic = cleanName(body.clinic) || "Adintus Saúde", pname = cleanName(body.pname), prof = cleanName(body.prof);
     const itens = docs.map((d: any) => d.t).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i).join(", ").slice(0, 300);
-    const row = await db.insert({ token, pid, pname, clinic, itens, docs, dedupe: hash, email: String(body.email || "").trim().toLowerCase() || null, v_nasc: nasc, v_cpf4: cpf.length >= 4 ? cpf.slice(0, 4) : null, expires_at: exp, created_by: staff.id, created_by_name: staff.nome || prof });
+    const row = await db.insert({ token, pid, pname, clinic, itens, docs, dedupe: hash, email: String(body.email || "").trim().toLowerCase() || null, v_nasc: nasc, v_cpf4: cpf || null, expires_at: exp, created_by: staff.id, created_by_name: staff.nome || prof });
     let enviado = false, erroEmail: string | undefined;
     if (body.enviar === true) {
       if (!emailOk(body.email)) erroEmail = "O paciente não tem e-mail válido na ficha.";
