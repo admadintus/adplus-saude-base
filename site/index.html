@@ -8990,7 +8990,7 @@ document.addEventListener('click',function(e){
 // Espera de retorno, notas internas, profissionais da clínica reconhecidos, responsável de menor e relatório de quem agendou.
 // Ainda não: áudio, disparos e automações.
 // WhatsApp: chave de segurança. true = desligado (sem aba e sem chamadas). Religado em 12/12 para testar o servidor Micro.
-var WA_PAUSADO=false;
+var WA_PAUSADO=true;
 var WA_URL='https://umkrepbjtnjwzgpujgxi.supabase.co/functions/v1/adintus-wa-leitura';
 var WA_ENV='https://umkrepbjtnjwzgpujgxi.supabase.co/functions/v1/adintus-wa-envio';
 var WA={secao:'conversas',filtro:'todas',busca:'',lista:[],cat:[],cont:null,agora:0,sel:'',conv:null,loading:false,erro:'',erroConv:'',media:{},mob:'list',seq:0,seqC:0,tq:0,iv:0,first:true,busy:false,fin:null,rasc:{},pnl:'',anexo:null,resp:null,mods:null,modErro:'',modSel:-1,modVars:[],env:false,cfg:null,eqp:null,rel:null,relDias:30,tick:0,inL:false,inC:false,otim:[]};
