@@ -3742,6 +3742,13 @@ button.wa-lb[aria-pressed="true"]{border-color:transparent}
     if(/not invited|n.o convidado|nao convidado|Database error/i.test(m))return 'Este e-mail não está cadastrado. Peça ao administrador da clínica para convidar você.';
     if(/rate limit|too many|seconds/i.test(m))return 'Muitas tentativas. Aguarde um minuto e tente de novo.';
     if(/Email not confirmed/i.test(m))return 'Confirme o e-mail pelo link que enviamos.';
+    if(/different from the old password|same_password/i.test(m))return 'A nova senha precisa ser diferente da anterior.';
+    if(/should be at least|at least \d+ characters|weak.?password/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres.';
+    if(/invalid format|validate email/i.test(m))return 'E-mail inválido. Confira o endereço.';
+    if(/already registered|already exists/i.test(m))return 'Este e-mail já está cadastrado.';
+    if(/expired|invalid.*token|token.*invalid|link is invalid/i.test(m))return 'Este link expirou ou já foi usado. Peça um novo.';
+    if(/signups? not allowed|disabled/i.test(m))return 'Cadastro não permitido. Fale com o administrador da clínica.';
+    if(/network|fetch|failed to fetch/i.test(m))return 'Sem conexão com o servidor. Verifique a internet e tente de novo.';
     return m||'Não foi possível concluir. Tente de novo.';
   }
   async function submit(ev){
