@@ -1,0 +1,4 @@
+.mn-ban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--brand-2) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--sky) 14%,var(--surface))}
+.mn-ic{flex:none;font-weight:700;font-size:12px;letter-spacing:.02em;padding:4px 9px;border-radius:99px;background:var(--brand-2);color:#fff}
+.mn-tx{flex:1 1 260px;min-width:0}.mn-tx b{display:block}.mn-tx small{color:var(--fg-muted)}
+.mn-bt{display:flex;gap:8px;flex-wrap:wrap}
