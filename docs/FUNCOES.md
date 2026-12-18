@@ -147,3 +147,14 @@ Ligam sozinhos quando o nome da especialidade cadastrada casa com a lista; medic
 - **Financeiro:** Contas, Cartão (fatura em PDF), Resultado (lucro) e Metas (zero a zero, lucro desejado, plano da equipe).
 - **Agenda:** lista de espera por especialidade, alerta de dia com horário bloqueado, limite de retornos por dia, botão Cartilhas (mesversário e cuidados gerais).
 - **Pacotes:** regras e pedido de liberação; repasse por sessão; pagamento por link da maquininha.
+
+## Mensalidade do sistema Ad+ (18/12/2026)
+- **Aviso no dia do pagamento (dia 17), só para o administrador, sem interromper o uso:** faixa no alto do Financeiro ("Mensalidade do sistema Ad+ vence hoje") com **Ver QR Code**, **Copiar código Pix** e **Ok, já vi**, e selo "Pix" no menu Financeiro. Nenhuma janela abre sozinha. O QR é Pix estático com valor fixo, gerado no próprio app. "Ok, já vi" esconde até o próximo mês. Recepção e profissionais não veem.
+- **Conta automática em Financeiro › Contas:** conta fixa "Sistema Ad+ (mensalidade)" (Sistemas e software, dia 17); a partir do dia 17 de cada mês, o mês fica pago no Pix. Pagamento desfeito ou conta apagada pelo administrador são respeitados.
+- Configuração por clínica: `window.ADPLUS.mensalidade={chave:'70284529000160',valor:497,dia:17,nome:'AD PLUS SISTEMAS',cidade:'BRASILIA'}`; `false` desliga.
+- O Pix estático não confirma o pagamento sozinho. Para isso, o próximo passo é a API Pix do Inter (cobrança com webhook).
+
+## Tela de login
+- Sempre no tema claro (cartão branco), mesmo com o tema escuro ligado; ao entrar, volta o tema escolhido.
+- Fundo com a poeira em círculo do Ad+ (`site-src/poeira-login.js`, mesmo desenho do adplus.app.br; para com "reduzir movimento" e fora da tela).
+- Código: `site-src/mensalidade.js`, `mensalidade.css`, `login-claro.js`, `poeira-login.js`; aplicar com `python3 scripts/aplicar-mensalidade.py [index.html]` (acrescenta a poeira se o app não tiver); teste `python3 test/run_mensalidade.py`.
