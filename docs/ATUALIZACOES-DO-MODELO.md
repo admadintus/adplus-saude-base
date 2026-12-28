@@ -36,3 +36,8 @@ Continua pendente: SQL das tabelas e regras base (ver CONFIGURAR-NOVA-CLINICA.md
 ## 15/12/2026 · Sincronizado com o Adintus Saúde (versão 15/12 14:00)
 - Remarcar pelo menu da agenda, salas emprestadas, modo celular (barra inferior), login com poeira em círculo, cartilhas, repasse por sessão de pacote (a partir de 01/01/2027), contas a pagar e cartão no Financeiro, e-mails de preparação e confirmação com um clique (função adintus-confirma + página c.html).
 - A aba WhatsApp (fase 1) vem no código, mas desligada (WA_PAUSADO=true), porque as funções adintus-wa-* e as tabelas dela são de outro chat e não foram copiadas para o modelo.
+
+## 28/12/2026 · Sincronizado com o Adintus Saúde (versão 28/12 15:00)
+- Traz tudo desde 15/12: contas a pagar e cartão, aviso vermelho de conta vencida, cartilhas, idade em anos/meses/dias, chat da equipe com emojis e reações, login de festa corrigido, retorno sem trava para o administrador e escolha de sala ocupada ao abrir a agenda (só administrador).
+- O CRM Switch (antiga aba WhatsApp) vem no código, mas desligado (WA_PAUSADO=true): as funções adintus-wa-*/adintus-ig-* e as tabelas dele são de outro chat e não foram copiadas.
+- Reaplicados `aplicar-especialidades.py` e `aplicar-mensalidade.py` (o encaixe do selo Pix no menu foi ajustado para o menu com CRM Switch). Testes `run_test.py` e `run_mensalidade.py` sem falhas.

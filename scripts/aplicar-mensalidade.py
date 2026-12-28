@@ -24,7 +24,12 @@ ins("function ctDueTitle(L){","/*MN_BEGIN*/\n"+rd('mensalidade.js')+"\n/*MN_END*
 ins("</style></head><body><header class=\"top\">","/*MNCSS_BEGIN*/\n"+rd("mensalidade.css")+"\n/*MNCSS_END*/\n</style></head><body><header class=\"top\">")
 once("CT.cats=d.cats&&d.cats.length?d.cats:null;sched()","CT.cats=d.cats&&d.cats.length?d.cats:null;sched();mnContas()","sched();mnContas()")
 once("var head='<div class=\"toolbar fin-head\">","var head=mnBanner()+'<div class=\"toolbar fin-head\">","var head=mnBanner()+")
-once("(i[0]==='espera'&&wn?' <span class=\"badge\">'+wn+'</span>':'')+'</button>'","(i[0]==='espera'&&wn?' <span class=\"badge\">'+wn+'</span>':'')+(i[0]==='fin'&&mnDue()?' <span class=\"badge\" title=\"Mensalidade do sistema Ad+ vence hoje\">Pix</span>':'')+'</button>'","i[0]==='fin'&&mnDue()")
+_pix="(i[0]==='fin'&&mnDue()?' <span class=\"badge\" title=\"Mensalidade do sistema Ad+ vence hoje\">Pix</span>':'')"
+_a1="(i[0]==='espera'&&wn?' <span class=\"badge\">'+wn+'</span>':'')+'</button>'"
+_a2="(i[0]==='wa'&&typeof waNavBadge==='function'?waNavBadge():'')+'</button>'"
+if "i[0]==='fin'&&mnDue()" not in s:
+    if s.count(_a2)==1: s=s.replace(_a2,_a2[:-len("+'</button>'")]+"+"+_pix+"+'</button>'")  # menu com CRM Switch
+    else: ins(_a1,_a1[:-len("+'</button>'")]+"+"+_pix+"+'</button>'")
 s=s.replace("mnStart();setInterval(","setInterval(")  # versão anterior (janela) não é mais usada
 if 'id="auDust"' not in s:
     m=re.search(r'<(\w+) id="auth"[^>]*>',s)
